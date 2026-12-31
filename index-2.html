@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СВОЯ ИГРА — домашнее шоу</title>
+<style>
+:root{--bg:#090b1a;--panel:#121832;--panel2:#1a2345;--cyan:#45e5ff;--pink:#ff4fa3;--gold:#ffd166;--white:#f7f8ff;--muted:#aab2d3}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#25366f 0,#111735 34%,#080a17 75%);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:14px;padding:12px 17px;font-weight:800;color:#08101d;background:var(--cyan);box-shadow:0 5px 0 #1598b3;transition:.15s}button:active{transform:translateY(3px);box-shadow:0 2px 0 #1598b3}button.secondary{background:#28345e;color:white;box-shadow:0 5px 0 #151d3c}button.pink{background:var(--pink);box-shadow:0 5px 0 #a92768}button.gold{background:var(--gold);box-shadow:0 5px 0 #a77a1c}button:disabled{opacity:.35;cursor:not-allowed}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,48px);gap:12px;border-bottom:1px solid #ffffff18}
+.brand{font-weight:1000;letter-spacing:.13em;font-size:clamp(16px,2vw,22px)}.brand span{color:var(--cyan)}
+main{max-width:1180px;margin:auto;padding:clamp(18px,4vw,42px)}
+h1{font-size:clamp(34px,6vw,68px);line-height:.98;margin:12px 0 16px;letter-spacing:-.05em}.sub{color:var(--muted);font-size:clamp(15px,2vw,19px);max-width:650px;line-height:1.5}
+.eyebrow{color:var(--cyan);font-weight:900;letter-spacing:.18em;text-transform:uppercase;font-size:12px}
+.panel{background:linear-gradient(145deg,#172044ee,#10162eee);border:1px solid #ffffff20;border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:0 18px 55px #0005}
+.setup-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:28px}.field{display:flex;flex-direction:column;gap:8px;margin:15px 0}.field label{font-size:13px;color:var(--muted);font-weight:800}.field input{width:100%;padding:13px 15px;border-radius:12px;border:1px solid #ffffff25;background:#080e25;color:white;outline:none}.field input:focus{border-color:var(--cyan)}
+.player-list{display:grid;gap:9px}.player-row{display:flex;gap:8px}.player-row input{flex:1;min-width:0}.remove{background:#49213d;color:#fff;box-shadow:none;padding:8px 13px}
+.rules{display:grid;gap:12px;margin:16px 0}.rule{display:flex;gap:12px;align-items:flex-start;color:#dce2ff}.rule b{color:var(--gold)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.hidden{display:none!important}
+.game-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.round-label{color:var(--cyan);font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:13px}.progress{height:8px;background:#ffffff16;border-radius:20px;overflow:hidden;margin:12px 0 24px}.progress>div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));width:0;transition:.3s}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.category{background:linear-gradient(160deg,#203c83,#142451);border:1px solid #6beaff55;border-radius:16px;padding:16px 10px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}.category h3{margin:0;font-size:clamp(13px,1.8vw,18px);line-height:1.2}.points{color:var(--gold);font-size:clamp(22px,3vw,32px);font-weight:1000}.category button{width:100%;padding:9px 5px;font-size:14px}.category button.used{background:#313956;color:#8f9abf;box-shadow:none;text-decoration:line-through}
+.scorebar{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 16px;margin-bottom:12px}.score{flex:1;min-width:145px;background:#ffffff0d;border:1px solid #ffffff20;border-radius:15px;padding:12px}.score strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.score span{display:block;color:var(--gold);font-size:24px;font-weight:1000;margin:3px 0}.score-controls{display:flex;gap:6px}.score-controls button{padding:6px 10px;font-size:13px;box-shadow:none}
+.question{min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:clamp(20px,5vw,55px);position:relative;overflow:hidden}.question:before{content:"";position:absolute;width:380px;height:380px;border:1px solid #45e5ff25;border-radius:50%;box-shadow:0 0 0 45px #45e5ff08,0 0 0 90px #45e5ff05;pointer-events:none}.question>*{position:relative}.question .value{color:var(--gold);font-weight:1000;letter-spacing:.15em}.question h2{font-size:clamp(25px,4.2vw,48px);line-height:1.18;max-width:850px;margin:20px 0}.answer{color:#b9f5ff;font-size:clamp(16px,2vw,21px);margin-top:8px}.answer-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;width:min(100%,850px);margin-top:14px}.answer-options button{background:#26345f;color:#f7f8ff;box-shadow:0 4px 0 #151d3c;border:1px solid #ffffff20;padding:11px 8px;min-width:0}.answer-options button.selected{background:#6b4b91;box-shadow:0 4px 0 #392451;border-color:#d6a8ff}.answer-options button.correct{background:#176c59;box-shadow:0 4px 0 #0c4035;border-color:#65e8c1}.answer-options button.wrong{opacity:.55}.timer{font-size:clamp(30px,5vw,54px);font-weight:1000;color:var(--cyan);font-variant-numeric:tabular-nums}.timer.urgent{color:var(--pink)}.question-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}.award{font-size:clamp(24px,4vw,40px);color:var(--gold);font-weight:1000}
+footer{padding:20px;text-align:center;color:#7680a8;font-size:12px}
+@media(max-width:760px){.setup-grid{grid-template-columns:1fr}.board{grid-template-columns:repeat(2,1fr)}.category{min-height:130px}header{padding:14px 16px}.game-top{align-items:flex-start}}
+@media(max-width:600px){.answer-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.board{gap:8px}.category{padding:12px 8px}.score{min-width:130px}.answer-options{gap:7px}.answer-options button{font-size:13px;padding:10px 5px}}
+</style>
+</head>
+<body>
+<header><div class="brand">СВОЯ <span>ИГРА</span> <small style="color:#7e8ab8;font-size:10px;letter-spacing:.08em"> • ДОМАШНЕЕ ШОУ</small></div><button class="secondary" id="fullscreenBtn">⛶ На весь экран</button></header>
+<main>
+<section id="setup">
+ <div class="eyebrow">Ваша компания • ваши правила</div>
+ <h1>Ну что,<br><span style="color:var(--cyan)">кто тут</span> самый умный?</h1>
+ <p class="sub">Запускайте своё интеллектуально-развлекательное шоу. Выбирайте вопросы на игровом поле, отвечайте, зарабатывайте очки и выясняйте, кто заберёт победу.</p>
+ <div class="setup-grid">
+  <div class="panel">
+   <h2 style="margin-top:0">Участники</h2>
+   <div class="player-list" id="playerList">
+    <div class="player-row"><input value="Кристина" aria-label="Имя игрока"><button class="remove" title="Удалить">×</button></div>
+    <div class="player-row"><input value="Заур" aria-label="Имя игрока"><button class="remove" title="Удалить">×</button></div>
+    <div class="player-row"><input value="Матвей" aria-label="Имя игрока"><button class="remove" title="Удалить">×</button></div>
+    <div class="player-row"><input value="Ксюша" aria-label="Имя игрока"><button class="remove" title="Удалить">×</button></div>
+    <div class="player-row"><input value="Люба" aria-label="Имя игрока"><button class="remove" title="Удалить">×</button></div>
+    <div class="player-row"><input value="Олег" aria-label="Имя игрока"><button class="remove" title="Удалить">×</button></div>
+    <div class="player-row"><input value="Нина" aria-label="Имя игрока"><button class="remove" title="Удалить">×</button></div>
+    <div class="player-row"><input value="Андрей" aria-label="Имя игрока"><button class="remove" title="Удалить">×</button></div>
+   </div>
+   <div class="actions"><button class="secondary" id="addPlayer">＋ Добавить игрока</button></div>
+  </div>
+  <div class="panel">
+   <h2 style="margin-top:0">Как играем</h2>
+   <div class="rules">
+    <div>🎯 <b>Выбирайте</b> категорию и стоимость вопроса.</div>
+    <div>💬 <b>Отвечайте</b> вслух — ведущий открывает правильный ответ.</div>
+    <div>🏆 <b>Начисляйте</b> или снимайте очки кнопками на табло.</div>
+    <div>⏱️ <b>Таймер</b> на 30 секунд поможет добавить азарта.</div>
+   </div>
+   <p style="color:var(--muted);font-size:13px">На старте каждому начисляется 0 очков. Ведущий управляет игрой с одного устройства.</p>
+  </div>
+ </div>
+ <div class="actions"><button id="startBtn" class="pink">Начать игру →</button></div>
+</section>
+<section id="game" class="hidden">
+ <div class="game-top"><div><div class="round-label" id="roundLabel">Раунд 1</div><h1 style="font-size:clamp(28px,4vw,46px);margin:7px 0">Игровое поле</h1></div><div class="actions" style="margin:0"><button class="secondary" id="backSetup">Настройки</button><button class="gold" id="finishBtn">Завершить игру</button></div></div>
+ <div class="scorebar" id="scorebar"></div>
+ <div class="progress"><div id="progressFill"></div></div>
+ <div class="board" id="board"></div>
+</section>
+<section id="questionScreen" class="hidden">
+ <div class="game-top"><div><div class="round-label" id="questionCategory">Категория</div><div style="color:var(--muted);margin-top:5px" id="questionPoints">Стоимость вопроса</div></div><button class="secondary" id="backBoard">← К игровому полю</button></div>
+ <div class="panel question">
+  <div class="value" id="questionValue">100 ОЧКОВ</div>
+  <h2 id="questionText"></h2>
+  <div class="timer" id="timer">00:30</div>
+  <div class="answer-options hidden" id="answerOptions" aria-label="Варианты ответа"></div>
+  <div class="answer hidden" id="answerText"></div>
+ </div>
+ <div class="question-controls">
+  <button class="secondary" id="timerBtn">▶ Запустить таймер</button>
+  <button class="gold" id="showAnswer">Показать ответ</button>
+  <button class="pink" id="markUsed">Вопрос сыгран ✓</button>
+ </div>
+</section>
+<section id="finalScreen" class="hidden">
+ <div class="eyebrow">Игра окончена</div><h1>И победителем<br>становится…</h1>
+ <div class="panel" style="text-align:center;margin-top:25px"><div class="award" id="winnerName"></div><div style="font-size:clamp(38px,7vw,72px);font-weight:1000;color:var(--gold)" id="winnerScore"></div><p style="color:var(--muted)">Поздравляем! Это было мощно.</p><div id="finalScores" style="max-width:500px;margin:20px auto;text-align:left"></div></div>
+ <div class="actions"><button id="againBtn">Сыграть ещё раз</button><button class="secondary" id="editPlayers">Изменить игроков</button></div>
+</section>
+</main><footer>СВОЯ ИГРА • Сделано для вашей компании</footer>
+<script>
+const rounds=[
+ {name:"Раунд 1 · Разогрев",cats:[
+  {name:"КИНО И СЕРИАЛЫ",q:[["Как зовут волшебную школу, в которой учился Гарри Поттер?","Хогвартс"],["Какой супергерой носит щит с пятиконечной звездой?","Капитан Америка"],["Как зовут зелёного огра из мультфильма DreamWorks?","Шрек"],["Как называется ковёр-самолёт из сказок?","Ковёр-самолёт (это и есть ответ!)"]]},
+  {name:"МУЗЫКА",q:[["Сколько струн обычно у классической гитары?","Шесть"],["Как называют человека, который управляет оркестром?","Дирижёр"],["Какая группа исполняла песню «Yesterday»?","The Beatles"],["Как называется выступление певца без музыкального сопровождения?","А капелла"]]},
+  {name:"ВКУСНО",q:[["Какой ингредиент делает васаби зелёным?","Корень васаби (японский хрен)"],["Из чего делают традиционный хумус?","Из нута"],["Как называется итальянский десерт с кофе и маскарпоне?","Тирамису"],["Какой фрукт называют королём фруктов в Юго-Восточной Азии?","Дуриан"]]},
+  {name:"ЭРУДИЦИЯ",q:[["Сколько цветов в классической радуге?","Семь"],["Какая планета известна своими кольцами?","Сатурн"],["Какой орган человека перекачивает кровь по всему телу?","Сердце"],["Сколько градусов составляет прямой угол?","90 градусов"]]}
+ ]},
+ {name:"Раунд 2 · На скорость",cats:[
+  {name:"БЫСТРЫЙ ОТВЕТ",q:[["Что тяжелее: килограмм пуха или килограмм железа?","Одинаково — по килограмму"],["Сколько месяцев в году имеют 28 дней?","Все двенадцать"],["Что можно увидеть с закрытыми глазами?","Сон"],["Какой рукой лучше размешивать чай?","Ложкой"]]},
+  {name:"ПЛАНЕТА ЗЕМЛЯ",q:[["Какой океан самый большой?","Тихий океан"],["Столица Австралии?","Канберра"],["Как называется линия, делящая Землю на Северное и Южное полушария?","Экватор"],["Какое животное является самым высоким в мире?","Жираф"]]},
+  {name:"ПОП-КУЛЬТУРА",q:[["Как зовут куклу-ковбоя из «Истории игрушек»?","Вуди"],["Какой цвет получится, если смешать синий и жёлтый?","Зелёный"],["Как называется международный музыкальный конкурс, в котором участвуют страны Европы?","Евровидение"],["Как зовут львёнка из мультфильма «Король Лев»?","Симба"]]},
+  {name:"КТО ИЗ НАС?",q:[["Кто лучше делает «пистолеты»?","Заур"],["Кто ночью разговаривает так, будто у него прямой эфир?","Матвей"],["Кто может устроить полноценный литературный вечер вместо обычных посиделок?","Кристина"],["Кто способен приготовить десерт быстрее, чем Матвей успеет его съесть?","Ксюша"],["Кто сделает всё ради хорошей скидки и повышенного кэшбэка?","Люба"],["Кто переживает за СКА так, будто лично выходит на лёд?","Олег"],["Кто способен превратить любое свободное время в очередной творческий проект?","Нина"],["С кем Олег чаще всего отправляется покорять водоёмы?","Андрей"]]}
+ ]}
+];
+let players=[],scores=[],used=new Set(),current=null,roundIndex=0,tick=null,seconds=30;
+const $=id=>document.getElementById(id);
+function show(id){["setup","game","questionScreen","finalScreen"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function addPlayer(name=""){let row=document.createElement("div");row.className="player-row";let inp=document.createElement("input");inp.placeholder="Имя игрока";inp.value=name;inp.setAttribute("aria-label","Имя игрока");let del=document.createElement("button");del.className="remove";del.textContent="×";del.onclick=()=>{if($("playerList").children.length>2)row.remove()};row.append(inp,del);$("playerList").append(row)}
+$("addPlayer").onclick=()=>{if($("playerList").children.length<12)addPlayer("Игрок "+($("playerList").children.length+1))};
+$("startBtn").onclick=()=>{players=[...$("playerList").querySelectorAll("input")].map((x,i)=>x.value.trim()||"Игрок "+(i+1));if(players.length<2){alert("Добавьте хотя бы двух игроков.");return}scores=players.map(()=>0);used.clear();roundIndex=0;show("game");renderBoard()};
+function renderScores(){ $("scorebar").innerHTML="";players.forEach((p,i)=>{let d=document.createElement("div");d.className="score";d.innerHTML=`<strong>${escapeHtml(p)}</strong><span>${scores[i]} очк.</span><div class="score-controls"><button class="secondary" data-i="${i}" data-v="-100">−100</button><button data-i="${i}" data-v="100">+100</button></div>`;d.querySelectorAll("button").forEach(b=>b.onclick=()=>{scores[+b.dataset.i]+=+b.dataset.v;renderScores()});$("scorebar").append(d)})}
+function renderBoard(){renderScores();$("roundLabel").textContent=rounds[roundIndex].name;$("board").innerHTML="";let total=rounds.reduce((a,r)=>a+r.cats.reduce((b,c)=>b+c.q.length,0),0);$("progressFill").style.width=(used.size/total*100)+"%";rounds[roundIndex].cats.forEach((cat,ci)=>{let box=document.createElement("div");box.className="category";let title=document.createElement("h3");title.textContent=cat.name;box.append(title);cat.q.forEach((q,qi)=>{let key=roundIndex+"-"+ci+"-"+qi;let b=document.createElement("button");b.className=used.has(key)?"used":"";b.textContent=(qi+1)*100;b.disabled=used.has(key);b.onclick=()=>openQuestion(ci,qi,key);box.append(b)});$("board").append(box)});let all=rounds[roundIndex].cats.every((c,ci)=>c.q.every((q,qi)=>used.has(roundIndex+"-"+ci+"-"+qi)));if(all&&roundIndex===0){let b=document.createElement("button");b.className="pink";b.style.gridColumn="1/-1";b.textContent="Перейти ко 2 раунду →";b.onclick=()=>{roundIndex=1;renderBoard()};$("board").append(b)}else if(all&&roundIndex===1){let b=document.createElement("button");b.className="gold";b.style.gridColumn="1/-1";b.textContent="К финальным результатам →";b.onclick=finishGame;$("board").append(b)}}
+function openQuestion(ci,qi,key){current={ci,qi,key};let cat=rounds[roundIndex].cats[ci],q=cat.q[qi];$("questionCategory").textContent=cat.name;$("questionPoints").textContent="Вопрос №"+(qi+1);$("questionValue").textContent=((qi+1)*100)+" ОЧКОВ";$("questionText").textContent=q[0];$("answerText").textContent="Ответ: "+q[1];$("answerText").classList.add("hidden");
+ const options=$("answerOptions");options.innerHTML="";options.classList.toggle("hidden",cat.name!=="КТО ИЗ НАС?");
+ if(cat.name==="КТО ИЗ НАС?"){players.forEach(name=>{let b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=()=>{options.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected")};options.append(b)})}
+ seconds=30;updateTimer();$("timerBtn").textContent="▶ Запустить таймер";show("questionScreen")}
+$("showAnswer").onclick=()=>{let options=$("answerOptions");if(!options.classList.contains("hidden")){options.querySelectorAll("button").forEach(b=>{b.disabled=true;if(b.textContent===rounds[roundIndex].cats[current.ci].q[current.qi][1])b.classList.add("correct");else if(b.classList.contains("selected"))b.classList.add("wrong")})}$("answerText").classList.remove("hidden")};
+$("markUsed").onclick=()=>{if(current)used.add(roundIndex+"-"+current.ci+"-"+current.qi);stopTimer();show("game");renderBoard()};
+$("backBoard").onclick=()=>{stopTimer();show("game")};
+function updateTimer(){$("timer").textContent="00:"+String(seconds).padStart(2,"0");$("timer").classList.toggle("urgent",seconds<=5)}
+function stopTimer(){if(tick){clearInterval(tick);tick=null}}
+$("timerBtn").onclick=()=>{if(tick){stopTimer();$("timerBtn").textContent="▶ Продолжить";return}if(seconds<=0)seconds=30;$("timerBtn").textContent="Ⅱ Пауза";tick=setInterval(()=>{seconds--;updateTimer();if(seconds<=0){stopTimer();$("timerBtn").textContent="⏱ Время вышло!"}},1000)};
+$("finishBtn").onclick=finishGame;
+function finishGame(){stopTimer();let order=players.map((p,i)=>({p,s:scores[i]})).sort((a,b)=>b.s-a.s);$("winnerName").textContent=order[0].p;$("winnerScore").textContent=order[0].s+" очков";$("finalScores").innerHTML=order.map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #ffffff18"><span>${i+1}. ${escapeHtml(x.p)}</span><b style="color:var(--gold)">${x.s}</b></div>`).join("");show("finalScreen")}
+$("backSetup").onclick=()=>{stopTimer();show("setup")};$("againBtn").onclick=()=>{scores=players.map(()=>0);used.clear();roundIndex=0;show("game");renderBoard()};$("editPlayers").onclick=()=>{show("setup")};
+$("fullscreenBtn").onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+</script>
+</body></html>
